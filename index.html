@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC 800+ 英語学習マスターアプリ</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; width: 100%; }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { color: var(--primary); margin-bottom: 5px; font-size: 1.8rem; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            width: 100%;
+        }
+
+        h2 { border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-top: 0; color: #334155; font-size: 1.1rem; }
+
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tracker-item {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .tracker-item input { margin-right: 8px; transform: scale(1.1); }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            color: white;
+        }
+        .badge-word { background-color: #ec4899; }
+        .badge-grammar { background-color: #3b82f6; }
+        .badge-pron { background-color: #f59e0b; }
+        .badge-weak { background-color: #ef4444; }
+
+        .question-text { font-size: 1rem; font-weight: 500; margin-bottom: 12px; word-wrap: break-word; }
+        .options-group { display: flex; flex-direction: column; gap: 8px; }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .option-label input { margin-right: 12px; min-width: 16px; }
+
+        .flex-header {
+            display: flex; flex-direction: column; gap: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 20px;
+        }
+        @media(min-width: 480px) {
+            .flex-header { flex-direction: row; justify-content: space-between; align-items: center; }
+        }
+
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-secondary { background-color: #64748b; color: white; padding: 8px 12px; font-size: 0.85rem; }
+
+        #result-section { display: none; }
+        .score-display { text-align: center; font-size: 2rem; font-weight: bold; color: var(--success); margin-bottom: 20px; }
+        .feedback-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 15px; margin-top: 15px; }
+
+        .review-item {
+            border-radius: 8px; padding: 15px; margin-top: 15px; font-size: 0.9rem; border: 1px solid var(--border);
+        }
+        .review-wrong { background: #fef2f2; border-color: #fecaca; }
+        .review-correct { background: #f0fdf4; border-color: #bbf7d0; }
+
+        details { margin-top: 10px; background: #ffffff; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; }
+        summary { cursor: pointer; font-weight: bold; color: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>TOEIC 800+ English Prep</h1>
+        <p style="font-size: 0.9rem; margin: 0; color: #64748b;">CEFR B2レベル突破・30分集中デイリーテスト</p>
+    </header>
+
+    <!-- 1日ごとの記録セクション -->
+    <div class="card">
+        <h2 style="border: none; padding: 0; margin-bottom: 5px;">📅 本日の学習記録</h2>
+        <div class="tracker-grid">
+            <label class="tracker-item"><input type="checkbox" id="chk-word" onchange="saveProgress()"> 📊 単語確認</label>
+            <label class="tracker-item"><input type="checkbox" id="chk-grammar" onchange="saveProgress()"> ✍️ 文法テスト</label>
+            <label class="tracker-item"><input type="checkbox" id="chk-pron" onchange="saveProgress()"> 🗣️ 音声変化</label>
+            <label class="tracker-item"><input type="checkbox" id="chk-review" onchange="saveProgress()"> 🔄 苦手復習</label>
+        </div>
+    </div>
+
+    <!-- 問題出題セクション -->
+    <div class="card">
+        <div class="flex-header">
+            <h2 style="margin: 0; border: none; padding: 0;">📝 本日の演習問題 (10問)</h2>
+            <button type="button" class="btn btn-secondary" style="width: auto; align-self: flex-start;" onclick="refreshQuestions()">🔄 問題を変更</button>
+        </div>
+        
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+            <div style="margin-top: 20px;">
+                <button type="button" class="btn btn-primary" onclick="gradeQuiz()">💯 採点する</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 結果・採点セクション -->
+    <div class="card" id="result-section">
+        <h2>📊 採点結果</h2>
+        <div class="score-display" id="score-text">0点 / 100点</div>
+        <div id="feedback-content"></div>
+    </div>
+</div>
+
+<script>
+// --- 問題データベース（重複を防ぐために十分な問題数を用意） ---
+const questionBank = {
+    word: [
+        { id: 'W1', type: 'word', tag: '単語 (B2)', q: "The CEO decided to ________ the company's expansion plans due to economic uncertainty.", options: ["defer", "alleviate", "fluctuate", "adhere"], answer: 0, explanation: "defer（延期する）が文脈上正解です。経済の不確実性を理由に拡大計画を「延期」します。 [他肢] alleviate(緩和する), fluctuate(変動する), adhere(固執する)", weakType: 'word_defer' },
+        { id: 'W2', type: 'word', tag: '単語 (B2)', q: "The marketing campaign was highly ________, resulting in a 40% increase in regional sales.", options: ["lucrative", "redundant", "ambiguous", "stringent"], answer: 0, explanation: "lucrative（利益の上がる、儲かる）が正解。40%の売上増という結果と一致します。 [他肢] redundant(余剰の), ambiguous(曖昧な), stringent(厳格な)", weakType: 'word_lucrative' },
+        { id: 'W3', type: 'word', tag: '単語 (C1)', q: "She handles customer complaints with great ________, always maintaining her composure.", options: ["adversity", "tact", "discrepancy", "relevance"], answer: 1, explanation: "tact（機転、如才なさ）が正解。冷静さを保ちながら上手に対応する能力を指します。 [他肢] adversity(逆境), discrepancy(不一致), relevance(関連性)", weakType: 'word_tact' },
+        { id: 'W4', type: 'word', tag: '単語 (B2)', q: "The new regulations will ________ a complete overhaul of our current safety protocols.", options: ["necessitate", "preclude", "advocate", "curtail"], answer: 0, explanation: "necessitate（〜を必要とさせる）が正解。新しい規制によって方針転換が必要になる文脈です。 [他肢] preclude(排除する), advocate(主張する), curtail(削減する)", weakType: 'word_necessitate' },
+        { id: 'W5', type: 'word', tag: '単語 (B2)', q: "We need to find a ________ solution that addresses both budgetary constraints and quality requirements.", options: ["viable", "volatile", "vague", "vulnerable"], answer: 0, explanation: "viable（実行可能な、実用的な）が正解。予算と品質を両立させる「現実的な解決策」を意味します。 [他肢] volatile(激変しやすい), vague(曖昧な), vulnerable(脆弱な)", weakType: 'word_viable' }
+    ],
+    grammar: [
+        { id: 'G1', type: 'grammar', tag: '文法 (時制)', q: "By the time the new manager arrives next month, the team ________ the project for half a year.", options: ["will have been conducting", "has conducted", "conducted", "is conducting"], answer: 0, explanation: "未来完了進行形が正解。「来月（未来の基準点）」の時点で、半年間ずっとプロジェクトを行っている（継続）という状態を表します。", weakType: 'grammar_tense' },
+        { id: 'G2', type: 'grammar', tag: '文法 (比較級)', q: "The implementation of the new software proved to be ________ more challenging than anticipated.", options: ["very", "far", "so", "as"], answer: 1, explanation: "比較級（more...）を強調できる副詞は「far」や「much」です。veryやsoは比較級を直接修飾できません。", weakType: 'grammar_comparative' },
+        { id: 'G3', type: 'grammar', tag: '文法 (仮定法)', q: "If the technical issue ________ resolved yesterday, our clients would be satisfied now.", options: ["had been", "was", "has been", "would have been"], answer: 0, explanation: "「過去の条件（If + 過去完了）」と「現在の結果（would + 動詞の原形）」を組み合わせた混成仮定法です。yesterdayがあるため条件節は過去完了形になります。", weakType: 'grammar_conditional' },
+        { id: 'G4', type: 'grammar', tag: '文法 (時制)', q: "Ever since the merger was announced last week, the stock prices ________ unpredictably.", options: ["have been fluctuating", "fluctuated", "are fluctuating", "had fluctuated"], answer: 0, explanation: "「Ever since（先週の発表以来ずっと）」という起点があるため、現在まで効果や動作が継続していることを示す現在完了進行形が正解です。", weakType: 'grammar_since' },
+        { id: 'G5', type: 'grammar', tag: '文法 (比較級)', q: "The higher the demand for the product, ________ the price becomes in the open market.", options: ["the more expensive", "most expensive", "the most expensive", "more expensive"], answer: 0, explanation: "【The + 比較級, the + 比較級】（〜すればするほど、ますます〜）の構文です。後半もthe + 比較級にする必要があります。", weakType: 'grammar_the_more' }
+    ],
+    pron: [
+        { id: 'P1', type: 'pron', tag: '音声変化 (連結)', q: "ネイティブがフレーズ 'Check it out' を滑らかに発音した時、最も近い発音はどれか？", options: ["チェック・イット・アウト", "チェキダウ(ト)", "チェッイッアウ", "チェキラウ"], answer: 1, explanation: "【仕組み: リンキング＆フラップT】Checkの[k]とitの[i]が結合して「キ」になり、さらにitの[t]が母音に挟まれてラ行・ダ行化（フラップT）するため「チェキダウ(ト)」のように発音されます。", weakType: 'pron_linking' },
+        { id: 'P2', type: 'pron', tag: '音声変化 (脱落)', q: "文中で 'I don't know' が早口で発音される際、[t]の音が消えてどのように聞こえるか？", options: ["アイ ドント ノウ", "アイ ドン ノウ", "アイ ドッノウ", "アドノ"], answer: 1, explanation: "【仕組み: リダクション（脱落）】破裂音[t]の後に子音[n]が続くため、[t]の破裂が省略され、音が完全に消失して「アイ ドン ノウ」になります。", weakType: 'pron_reduction' },
+        { id: 'P3', type: 'pron', tag: '音声変化 (フラップT)', q: "‘meeting’ や ‘better’ の [t] 音が、アメリカ英語のネイティブスピーカーに最も近く発音されているものはどれか？", options: ["ミーティング / ベター", "ミッイン / ベッアー", "ミーリング(ミーヂング) / ベラー", "ミースィング / ベサー"], answer: 2, explanation: "【仕組み: フラップT】母音にはさまれた[t]や[tt]は、完全に破裂させず舌の先を弾くように発音するため、日本語の「ラ行」や濁った「ダ行」に近い音（ミーリング/ベラー）に変化します。", weakType: 'pron_flapt' },
+        { id: 'P4', type: 'pron', tag: '音声変化 (同化)', q: "フレーズ 'Meet you' や 'Could you' が繋がって発音される際、最も近い音はどれか？", options: ["ミート ユー / クッド ユー", "ミーチュー / クジュー", "ミーユー / クユー", "ミッツー / クツー"], answer: 1, explanation: "【仕組み: 音の同化】[t]や[d]の音の直後に[y]（ユー）の音が来ると、２つの音が融合して「チュ」「ジュ」という全く別の音に変化します。", weakType: 'pron_assimilation' },
+        { id: 'P5', type: 'pron', tag: '音声変化 (脱落)', q: "‘last night’ をネイティブが自然に発音した時、[t]の音が消えたどのような音になるか？", options: ["ラスト ナイト", "ラス ナイト", "ラッ ナイト", "ラスナイッ"], answer: 1, explanation: "【仕組み: 子音の脱落】[s][t][n]と子音が3つ連続するため、真ん中にある[t]の発音が省略され「ラスナイト」になります。リスニングで聞き取るための重要知識です。", weakType: 'pron_lastnight' }
+    ]
+};
+
+const weakAlternativeBank = {
+    'word_defer': { id: 'W1_alt', type: 'word', tag: '苦手克服 (単語)', q: "The heavy storm forced the committee to ________ the annual outdoor gala.", options: ["postpone", "accelerate", "embody", "speculate"], answer: 0, explanation: "deferの類似問題。postpone（延期する）が正解です。", weakType: 'word_defer' },
+    'word_lucrative': { id: 'W2_alt', type: 'word', tag: '苦手克服 (単語)', q: "Investing in prime real estate proved to be a highly ________ venture for the firm.", options: ["profitable", "deficient", "hazardous", "trivial"], answer: 0, explanation: "lucrativeの類似問題。profitable（有益な、儲かる）が正解。", weakType: 'word_lucrative' },
+    'grammar_tense': { id: 'G1_alt', type: 'grammar', tag: '苦手克服 (時制)', q: "By next Friday, I ________ here for exactly ten years.", options: ["will have worked", "am working", "have worked", "worked"], answer: 0, explanation: "未来完了「will have worked」が未来の基準点（By next Friday）を示すため正解です。", weakType: 'grammar_tense' },
+    'grammar_comparative': { id: 'G2_alt', type: 'grammar', tag: '苦手克服 (比較級)', q: "The sales figures for this quarter are ________ higher than those of the previous quarter.", options: ["significantly", "too", "more", "extremely"], answer: 0, explanation: "比較級を修飾できる「significantly（著しく）」が正解。", weakType: 'grammar_comparative' }
+};
+
+let currentQuestions = [];
+
+window.onload = function() {
+    loadProgress();
+    generateQuiz();
+};
+
+function saveProgress() {
+    var progress = {
+        word: document.getElementById('chk-word').checked,
+        grammar: document.getElementById('chk-grammar').checked,
+        pron: document.getElementById('chk-pron').checked,
+        review: document.getElementById('chk-review').checked,
+        date: new Date().toDateString()
+    };
+    localStorage.setItem('toeic_app_progress', JSON.stringify(progress));
+}
+
+function loadProgress() {
+    var saved = localStorage.getItem('toeic_app_progress');
+    if (saved) {
+        var progress = JSON.parse(saved);
+        if (progress.date === new Date().toDateString()) {
+            document.getElementById('chk-word').checked = progress.word;
+            document.getElementById('chk-grammar').checked = progress.grammar;
+            document.getElementById('chk-pron').checked = progress.pron;
+            document.getElementById('chk-review').checked = progress.review;
+        }
+    }
+}
+
+function getWeakTypes() {
+    var weakData = localStorage.getItem('toeic_app_weak');
+    return weakData ? JSON.parse(weakData) : [];
+}
+
+function saveWeakType(type) {
+    var weaks = getWeakTypes();
+    if (!weaks.includes(type)) {
+        weaks.push(type);
+        localStorage.setItem('toeic_app_weak', JSON.stringify(weaks));
+    }
+}
+
+function removeWeakType(type) {
+    var weaks = getWeakTypes();
+    weaks = weaks.filter(function(t) { return t !== type; });
+    localStorage.setItem('toeic_app_weak', JSON.stringify(weaks));
+}
+
+// 【改善】全環境のスマホで確実にエラーなく動くシャッフル関数
+function shuffleArray(array) {
+    var clone = array.slice(0);
+    for (var i = clone.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = clone[i];
+        clone[i] = clone[j];
+        clone[j] = temp;
+    }
+    return clone;
+}
+
+function generateQuiz() {
+    var weaks = getWeakTypes();
+    var selected = [];
+    var selectedIds = {}; 
+    
+    var weakCount = 0;
+    weaks.forEach(function(wType) {
+        if (weakAlternativeBank[wType] && weakCount < 3) {
+            var altQ = Object.assign({}, weakAlternativeBank[wType]);
+            altQ.isWeakAlt = true;
+            selected.push(altQ);
+            selectedIds[altQ.id] = true;
+            weakCount++;
+        }
+    });
+
+    var wordPool = shuffleArray(questionBank.word);
+    var grammarPool = shuffleArray(questionBank.grammar);
+    var pronPool = shuffleArray(questionBank.pron);
+
+    var pools = [wordPool, grammarPool, pronPool];
+    var poolIndex = 0;
+    var attempts = 0;
+
+    while (selected.length < 10 && attempts < 100) {
+        attempts++;
+        var currentPool = pools[poolIndex % pools.length];
+        if (currentPool.length > 0) {
+            var q = currentPool.pop(); 
+            var alreadySelected = selected.some(function(s) {
+                return s.weakType === q.weakType;
+            });
+            if (!selectedIds[q.id] && !alreadySelected) {
+                selected.push(q);
+                selectedIds[q.id] = true;
+            }
+        }
+        poolIndex++;
+    }
+
+    currentQuestions = shuffleArray(selected).slice(0, 10);
+    renderQuiz();
+}
+
+function renderQuiz() {
+    var container = document.getElementById('questions-container');
+    container.innerHTML = '';
+    document.getElementById('result-section').style.display = 'none';
+
+    currentQuestions.forEach(function(q, index) {
+        var badgeClass = 'badge-word';
+        if (q.type === 'grammar') badgeClass = 'badge-grammar';
+        if (q.type === 'pron') badgeClass = 'badge-pron';
+        
+        var badgeText = q.tag;
+        if (q.isWeakAlt) {
+            badgeClass = 'badge-weak';
+            badgeText = '🔥 苦手復習 (' + q.tag + ')';
+        }
+
+        var qBlock = document.createElement('div');
+        qBlock.className = 'question-block';
+        
+        var optionsHtml = '';
+        q.options.forEach(function(opt, optIdx) {
+            optionsHtml += 
+                '<label class="option-label">' +
+                    '<input type="radio" name="question-' + index + '" value="' + optIdx + '">' +
+                    opt +
+                '</label>';
+        });
+
+        qBlock.innerHTML = 
+            '<span class="badge ' + badgeClass + '">' + badgeText + '</span>' +
+            '<div class="question-text">Q' + (index + 1) + '. ' + q.q + '</div>' +
+            '<div class="options-group">' + optionsHtml + '</div>';
+            
+        container.appendChild(qBlock);
+    });
+}
+
+function gradeQuiz() {
+    var score = 0;
+    var feedbackHtml = '';
+    var answeredCount = 0;
+
+    currentQuestions.forEach(function(q, index) {
+        var radios = document.getElementsByName('question-' + index);
+        var selectedValue = -1;
+        
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) {
+                selectedValue = parseInt(radios[i].value);
+                break;
+            }
+        }
+
+        if (selectedValue !== -1) answeredCount++;
+
+        var isCorrect = (selectedValue === q.answer);
+        
+        if (isCorrect) {
+            score += 10;
+            if (q.weakType) removeWeakType(q.weakType);
+        } else {
+            if (q.weakType) saveWeakType(q.weakType);
+        }
+
+        feedbackHtml += 
+            '<div class="review-item ' + (isCorrect ? 'review-correct' : 'review-wrong') + '">' +
+                '<strong>' + (isCorrect ? '🟢 正解！' : '❌ 不正解...') + ' Q' + (index + 1) + ' [' + q.tag + ']</strong><br>' +
+                '<span style="font-size:0.95rem;">問題: ' + q.q + '</span><br>' +
+                '<span>あなたの選択: <b style="color:' + (isCorrect ? '#16a34a' : '#dc2626') + '">' + (selectedValue !== -1 ? q.options[selectedValue] : '未解答') + '</b></span><br>' +
+                '<span>正解: <b>' + q.options[q.answer] + '</b></span><br>' +
+                '<details>' +
+                    '<summary>💡 この問題の詳しい解説・仕組みを見る</summary>' +
+                    '<p style="margin: 5px 0 0 0; color: #334155; line-height:1.5; background:#f8fafc; padding:10px; border-radius:4px;">' +
+                        q.explanation +
+                    '</p>' +
+                '</details>' +
+            '</div>';
+    });
+
+    if (answeredCount < 10) {
+        if (!confirm("まだ解いていない問題があります。このまま採点に進みますか？")) {
+            return;
+        }
+    }
+
+    var scoreText = document.getElementById('score-text');
+    scoreText.innerText = score + ' 点 / 100 点';
+    
+    var generalFeedback = '';
+    if (score === 100) {
+        scoreText.style.color = '#10b981';
+        generalFeedback = '<div class="feedback-box">🎉 パーフェクト！TOEIC 800点以上の実力が身についています。</div>';
+    } else if (score >= 80) {
+        scoreText.style.color = '#3b82f6';
+        generalFeedback = '<div class="feedback-box">👍 高得点です！目標の800点レベルに達しています。</div>';
+    } else {
+        scoreText.style.color = '#ef4444';
+        generalFeedback = '<div class="feedback-box">📚 伸びしろがあります！間違えた問題は次回自動で組み込まれます。</div>';
+    }
+
+    var resultSection = document.getElementById('result-section');
+    document.getElementById('feedback-content').innerHTML = generalFeedback + '<h3 style="margin-top:25px;">🧐 各問題のレビューと解説</h3>' + feedbackHtml;
+    resultSection.style.display = 'block';
+    resultSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function refreshQuestions() {
+    generateQuiz();
+}
+</script>
+
+</body>
+</html>
